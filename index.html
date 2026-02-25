@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Team 02 Policies</title>
+
+<style>
+body{
+  margin:0;
+  background:black;
+  color:#00ffcc;
+  font-family:Consolas, monospace;
+  overflow:hidden;
+}
+
+/* MATRIX BACKGROUND */
+canvas{
+  position:fixed;
+  top:0;
+  left:0;
+  z-index:-1;
+}
+
+.center{
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  text-align:center;
+}
+
+.glitch{
+  font-size:55px;
+  color:red;
+  animation:glitch 0.2s infinite;
+}
+
+@keyframes glitch{
+  0%{text-shadow:3px 3px red;}
+  25%{text-shadow:-3px 3px cyan;}
+  50%{text-shadow:3px -3px lime;}
+  75%{text-shadow:-3px -3px red;}
+  100%{text-shadow:3px 3px cyan;}
+}
+
+#terminal{
+  padding:20px;
+  font-size:14px;
+  white-space:pre-line;
+}
+
+.barBox{
+  width:70%;
+  margin:auto;
+  border:1px solid #00ffcc;
+  height:25px;
+}
+
+.bar{
+  height:100%;
+  width:0%;
+  background:#00ffcc;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="matrix"></canvas>
+<div id="terminal"></div>
+
+<script>
+
+/* MATRIX EFFECT */
+const canvas = document.getElementById("matrix");
+const ctx = canvas.getContext("2d");
+canvas.height = window.innerHeight;
+canvas.width = window.innerWidth;
+
+const letters = "01";
+const fontSize = 14;
+const columns = canvas.width/fontSize;
+const drops = [];
+
+for(let x=0;x<columns;x++) drops[x]=1;
+
+function drawMatrix(){
+  ctx.fillStyle="rgba(0,0,0,0.05)";
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle="#00ffcc";
+  ctx.font=fontSize+"px monospace";
+
+  for(let i=0;i<drops.length;i++){
+    const text=letters[Math.floor(Math.random()*letters.length)];
+    ctx.fillText(text,i*fontSize,drops[i]*fontSize);
+    if(drops[i]*fontSize>canvas.height && Math.random()>0.975) drops[i]=0;
+    drops[i]++;
+  }
+}
+setInterval(drawMatrix,33);
+
+/* TERMINAL TYPING */
+const term = document.getElementById("terminal");
+
+function typeLine(text, delay){
+  setTimeout(()=>{
+    let i=0;
+    let line=setInterval(()=>{
+      term.innerHTML += text.charAt(i);
+      i++;
+      if(i>=text.length){
+        term.innerHTML+="<br>";
+        clearInterval(line);
+      }
+    },15);
+  },delay);
+}
+
+let t=0;
+
+typeLine("Injecting spyware node...",t+=200);
+typeLine("Bypassing firewall...",t+=300);
+typeLine("Escalating privileges...",t+=300);
+typeLine("Device: "+navigator.platform,t+=300);
+typeLine("OS: "+navigator.userAgent,t+=300);
+typeLine("IP: 172.16."+Math.floor(Math.random()*255)+"."+Math.floor(Math.random()*255),t+=300);
+typeLine("Root access granted",t+=300);
+
+setTimeout(deviceCompromised,t+=800);
+
+function deviceCompromised(){
+  document.body.innerHTML=`<canvas id="matrix"></canvas>
+  <div class="center glitch">DEVICE COMPROMISED</div>`;
+  setTimeout(dataExtraction,2000);
+}
+
+function dataExtraction(){
+  document.body.innerHTML=`<canvas id="matrix"></canvas>
+  <div class="center">
+  <h2>DATA EXTRACTION</h2>
+  <div class="barBox"><div class="bar" id="bar"></div></div>
+  <h3 id="percent">0%</h3>
+  <div id="files"></div>
+  <div id="gb"></div>
+  </div>`;
+
+  let p=0;
+  let gb=0;
+
+  const files=["photos.db","messages.log","passwords.sys","contacts.vcf","backup.zip"];
+
+  const bar=document.getElementById("bar");
+  const percent=document.getElementById("percent");
+  const fileBox=document.getElementById("files");
+  const gbBox=document.getElementById("gb");
+
+  let interval=setInterval(()=>{
+
+    p++;
+    gb+=Math.random()*2;
+
+    bar.style.width=p+"%";
+    percent.innerText=p+"%";
+    gbBox.innerText="Uploaded: "+gb.toFixed(2)+" GB";
+
+    fileBox.innerText="Extracting: "+files[Math.floor(Math.random()*files.length)];
+
+    if(p>=100){
+      clearInterval(interval);
+      dataStolen();
+    }
+
+  },50);
+}
+
+function dataStolen(){
+  document.body.innerHTML=`<canvas id="matrix"></canvas>
+  <div class="center">
+  <h1 style="color:red;font-size:55px;">DATA STOLEN</h1>
+  <h3>Transmitted to remote server</h3>
+  </div>`;
+}
+
+</script>
+</body>
+</html>
